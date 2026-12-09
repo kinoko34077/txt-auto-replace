@@ -2130,6 +2130,7 @@ const verifyRubyTransformBehavior = () => {
 };
 
 const verifyRubySharedBehavior = () => {
+  const unicodeRuby = TransformShared.parseRenderableRubySegments("😀𠮷野《よしの》");
   const implicitNarou = TransformShared.parseRenderableRubySegments("山田太郎《やまだたろう》");
   const explicitNarou = TransformShared.parseRenderableRubySegments("｜山田太郎《やまだたろう》");
   const pageMarkers = TransformShared.parseRenderableRubySegments("漢字(かんじ)", { open: "(", close: ")" });
@@ -2176,6 +2177,7 @@ const verifyRubySharedBehavior = () => {
 
   return {
     passed:
+      JSON.stringify(unicodeRuby) === JSON.stringify([{type:"text",text:"😀"},{type:"ruby",text:"𠮷野《よしの》",base:"𠮷野",ruby:"よしの"}]) &&
       implicitNarou.length === 1 &&
       implicitNarou[0].type === "ruby" &&
       implicitNarou[0].base === "山田太郎" &&
@@ -2205,6 +2207,7 @@ const verifyRubySharedBehavior = () => {
       effectiveRuby.markers.open === "(" &&
       effectiveRuby.markers.close === ")",
     details: {
+      unicodeRuby,
       implicitNarou,
       explicitNarou,
       pageMarkers,

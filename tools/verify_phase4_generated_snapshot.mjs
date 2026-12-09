@@ -1,3 +1,5 @@
+import sharedRuntimeVerification from './verify_shared_runtime.js';
+const {loadResolverSharedRuntime}=sharedRuntimeVerification;
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -33,13 +35,9 @@ const artifact = JSON.parse(artifactBytes.toString('utf8'));
 assert.equal(artifact.bundleContentId, lock.bundleContentId);
 assert.equal(artifact.lexicalArtifact.lexicalNamespaceId, lock.lexicalNamespaceId);
 
-assert.deepEqual(lock.externalRuntimeDependencies, [{
-  consumerPath: 'transform-shared.js',
-  upstreamPath: 'runtime/transform-shared.js',
-  gitBlob: '24518621cb7816f8daee6bc67911a14bed74cac6'
-}]);
-const consumerSharedBytes = await readFile(path.join(ROOT, lock.externalRuntimeDependencies[0].consumerPath));
-assert.equal(gitBlob(consumerSharedBytes), lock.externalRuntimeDependencies[0].gitBlob, 'consumer shared runtime must equal accepted upstream blob');
+// Preserve the immutable historical snapshot lock; verify the one admitted
+// new shared runtime independently and exercise the actual pairing below.
+const consumerSharedBytes = loadResolverSharedRuntime(lock);
 
 const expectedRuntimeOrder = [
   'runtime/lexical-runtime.js',
